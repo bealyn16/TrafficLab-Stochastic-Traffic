@@ -556,38 +556,22 @@ with tab4:
     panel_close()
 
 with tab5:
-    left, right = st.columns([1.08, 0.92])
-    with left:
-        panel_open()
-        st.subheader("Mathematical model")
-        st.latex(r"T_r = 60\frac{d_r}{v_r}+\frac{m}{60}\left(\sum_{i=1}^{n_{s,r}}S_i+\sum_{j=1}^{n_{l,r}}L_j\right)")
-        st.markdown(
-            "**T** = total trip time (min), **d** = route length (km), **v** = route speed (km/h), **m** = delay multiplier, "
-            "and **S** and **L** are sampled stop-sign and traffic-signal delays in seconds."
-        )
-        st.markdown(
-            "**Basic model:** travel time = route distance / constant driving speed. "
-            "**Added stochastic component:** sampled waiting times at stop signs and traffic lights. "
-            "This relaxes the assumption of no intersection delay. The delay multiplier lets us test parameter sensitivity."
-        )
-        st.markdown(
-            "**Assumptions:** fixed driving speed, independent intersection waits, and no interactions between simulated vehicles. "
-            "The moving cars in the banner are a visual illustration, not modeled vehicle trajectories."
-        )
-        panel_close()
-    with right:
-        panel_open()
-        st.subheader("Verification and validation")
-        st.markdown("**Verification**")
-        st.markdown("- deterministic time is computed correctly")
-        st.markdown("- zero-delay cases behave as expected")
-        st.markdown("- seeded runs are reproducible")
-        st.markdown("- sampled delays remain nonnegative")
-        st.markdown("- experiment exports and delay distributions are tested")
-        st.markdown("**Validation status**")
-        st.markdown(
-            "The current default values are illustrative. For stronger validation, collect observed delays at stop signs and traffic lights, document route distance and free-flow speed, and compare observed trip times with the model outputs."
-        )
-        panel_close()
+    panel_open()
+    st.subheader("Mathematical model")
+    st.latex(r"T_r = 60\frac{d_r}{v_r}+\frac{m}{60}\left(\sum_{i=1}^{n_{s,r}}S_i+\sum_{j=1}^{n_{l,r}}L_j\right)")
+    st.markdown(
+        "**T** = total trip time (min), **d** = route length (km), **v** = route speed (km/h), **m** = delay multiplier, "
+        "and **S** and **L** are sampled stop-sign and traffic-signal delays in seconds."
+    )
+    st.markdown(
+        "**Basic model:** travel time = route distance / constant driving speed. "
+        "**Added stochastic component:** sampled waiting times at stop signs and traffic lights. "
+        "This relaxes the assumption of no intersection delay. The delay multiplier lets us test parameter sensitivity."
+    )
+    st.markdown(
+        "**Assumptions:** fixed driving speed, independent intersection waits, and no interactions between simulated vehicles. "
+        "The moving cars in the banner are a visual illustration, not modeled vehicle trajectories."
+    )
+    panel_close()
 
     st.markdown('<div class="footer-line">TrafficLab · pixel dashboard edition · classroom simulation model</div>', unsafe_allow_html=True)
