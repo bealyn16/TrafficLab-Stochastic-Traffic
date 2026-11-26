@@ -1,0 +1,135 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\title{Stochastic Modeling of Commuting Travel Times with Random Intersection Delays: A Python Monte Carlo Simulation}
+\author{Group Name and Members: To be completed by students}
+\affiliation{\institution{De La Salle University--Dasmari\~nas} \city{Dasmari\~nas} \country{Philippines}}
+\begin{document}
+\begin{abstract}
+This project implements a two-route stochastic traffic travel-time model inspired by the traffic capstone exercise in Gordon and Guilfoos. An initial distance--speed model is extended with random clearance delays at stop signs and traffic signals. Monte Carlo runs compare local streets with a highway route, examine delay sensitivity, and assess variation across repeated runs. With explicitly illustrative route and intersection inputs, 3,000 simulated trips per route produced mean travel times of 20.118 minutes on local streets and 13.484 minutes on the highway. Twelve automated verification tests passed. The outputs demonstrate the behavior of the computational model; real-road predictive validity remains untested because local observational data have not been supplied.
+\end{abstract}
+\keywords{stochastic traffic, Monte Carlo simulation, travel time, intersection delay, computational science, sensitivity analysis}
+\maketitle
+
+\section{Introduction}
+\subsection{Statement of the Problem}
+Commute time depends not only on route distance and cruising speed but also on variable waits at intersections. The deterministic traffic travel-time exercise described by Gordon and Guilfoos treats these delays as constants; their subsequent stochastic capstone asks students to collect representative local intersection data and use random waiting times to estimate variation in a trip \cite{gordon2017}. The present implementation studies two hypothetical travel options, a local-street route and a highway route. It seeks to determine how random stop-sign and traffic-signal delays affect their travel times and the preferred route under chosen assumptions.
+\subsection{Objectives of the Model}
+The objectives are to (1) implement a basic deterministic travel-time model; (2) extend it with two random intersection delay samplers; (3) run repeated trips to estimate means and variability; (4) assess sensitivity to delay intensity and repeated random draws; and (5) verify outputs using automated tests while documenting the limits of empirical validation.
+
+\section{Conceptual Model of the System}
+Each route is characterized by a distance, average speed, number of stop-controlled intersections, and number of traffic signals. The basic model converts distance and average speed into free-flow driving time. The extended model draws a random waiting time at each encountered stop sign and light using a weighted empirical-style frequency distribution and adds these waits to the driving time. A new set of random waits is drawn for each simulated trip, yielding a distribution rather than one fixed result. The same schematic is applied to both routes.
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/conceptual_model.png}
+\caption{Conceptual map of inputs, stochastic model, results, and analysis.}
+\label{fig:concept}
+\end{figure}
+For the classroom demonstration, routes are hypothetical; their numerical characteristics do not describe a measured road network. The moving pixel cars and audio in the Streamlit interface are presentation assets rather than simulated individual vehicle trajectories.
+
+\section{Assumptions, Variables, and Relationships}
+\subsection{Model Assumptions}
+Assumptions are: (1) each route's average cruising speed is constant within one run; (2) route distance and the numbers of intersection types are fixed; (3) separate stop-sign and signal delays are drawn independently from specified discrete frequency distributions; (4) the same delay distribution applies to intersections of the same type; (5) car-following, queue propagation, incidents, turning, and real-time route diversion are omitted; and (6) defaults are illustrative, not Philippine field observations. The textbook instructs students to gather stop-sign conflict/clearance observations and traffic-light cycle/queue clearance observations at representative local intersections \cite{gordon2017}.
+
+\subsection{Variables and Equations}
+Let $r$ denote route, $d_r$ distance in kilometers, $v_r$ assumed average speed in km/h, $n_{s,r}$ stop-sign count, $n_{l,r}$ traffic-signal count, and $m\ge0$ the delay multiplier. The deterministic basic model is
+\begin{equation}
+T_r^{(0)} = \frac{60d_r}{v_r} \quad\text{minutes}.
+\end{equation}
+For random clearance delays $S_{ri}$ and $L_{rj}$ in seconds, the stochastic extension is
+\begin{equation}
+T_r = \frac{60d_r}{v_r} + \frac{m}{60}\left(\sum_{i=1}^{n_{s,r}} S_{ri} + \sum_{j=1}^{n_{l,r}} L_{rj}\right).
+\end{equation}
+Each delay distribution uses discrete values $t_k$ and nonnegative observed or illustrative counts $f_k$, producing $P(D=t_k)=f_k/\sum_j f_j$. The program uses a seeded pseudorandom generator to sample a delay separately at every intersection. Mean and sample standard deviation summarize trip outcomes. The fifth and ninety-fifth percentiles describe the central 90\% of simulated trips, not a confidence interval for the mean.
+
+\subsection{Illustrative Input Parameters}
+\begin{table}[t]
+\caption{Illustrative route assumptions, not measured local traffic}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Route & km & km/h & Stops & Lights\\
+\midrule
+Local streets & 8.0 & 28.0 & 4 & 5\\
+Highway & 11.0 & 55.0 & 1 & 3\\
+\bottomrule
+\end{tabular}
+\label{tab:routes}
+\end{table}
+For stop signs, illustrative delay--frequency pairs (seconds, count) are (3,12), (7,18), (12,15), (20,9), (35,4), and (55,2). Traffic lights use (0,14), (12,13), (25,16), (45,11), (75,5), and (105,1). These counts are synthetic inputs, not field-collected observations. The default multiplier is 1.0.
+
+\section{Python Program Code}
+The program separates numerical modeling, visualization, and testing into four files. The numerical backend is \path{traffic_simulation.py}; the Streamlit interface is \path{app.py}; pixel animation and audio use \path{arcade_scene.py}; and verification tests are in \path{test_traffic_simulation.py}. In the backend, the deterministic time function computes driving time. Dedicated stop-sign and traffic-signal samplers draw random waiting times. The trip simulator adds the four time components, and the summary and sensitivity routines produce report-ready statistics and CSV files. The interface provides route comparisons, histograms, sensitivity graphs, and downloads. Optional observed-delay CSV inputs are retained because the textbook requests local observations. The animation and audio do not affect the numerical outcomes.
+
+The Python backend supports an \texttt{--experiments} command-line option. The Streamlit interface is launched separately. The interface styling does not affect simulation results.
+
+\section{Discussion of Results}
+\subsection{Baseline Route Comparison}
+The baseline experiment used 3,000 draws per route with seeds 2026 and 2027, plus the illustrative inputs in Table~\ref{tab:routes}. The local route's mean time was 20.118 minutes (SD 0.973), versus 13.484 minutes (SD 0.722) on the highway (Table~\ref{tab:baseline}). The mean difference was 6.635 minutes in favor of the highway for these assumptions. A longer highway distance did not imply a longer modeled time because the assumed highway cruising speed was higher and the route had fewer intersections.
+\begin{table}[t]
+\caption{Baseline simulated travel-time results (3,000 trips/route)}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Route & Mean & SD & P5 & P95\\
+\midrule
+Local streets & 20.118 & 0.973 & 18.660 & 21.843\\
+Highway & 13.484 & 0.722 & 12.467 & 14.784\\
+\bottomrule
+\end{tabular}
+\label{tab:baseline}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/distribution.png}
+\caption{Distributions of simulated trip times, using synthetic intersection delays.}
+\label{fig:distribution}
+\end{figure}
+Figure~\ref{fig:distribution} shows that simulated trip times vary despite constant route geometry. The distribution shape is imposed by the chosen discrete delay distributions and their repeated sums; it is not evidence about the travel-time distribution of a real highway.
+
+\section{Validation, Analysis, and Reporting}
+\subsection{Parameter Sensitivity and Multiple Conditions}
+The delay multiplier was varied over $\{0,0.5,1,1.5,2\}$ using 1,500 draws per route with a common random sample within each route, which isolates the effect of delay scaling. At $m=0$, the deterministic times were 17.143 minutes (local) and 12.000 minutes (highway). At $m=2$, mean times increased to 23.070 and 14.998 minutes. Both responses rose approximately linearly because the assumed delays were multiplied directly rather than modeled through dynamic congestion feedback.
+\begin{table}[t]
+\caption{Sensitivity of mean trip duration to delay multiplier (minutes)}
+\centering\small
+\begin{tabular}{rrr}
+\toprule
+Multiplier & Local streets & Highway\\
+\midrule
+0.0 & 17.143 & 12.000\\
+0.5 & 18.625 & 12.750\\
+1.0 & 20.107 & 13.499\\
+1.5 & 21.588 & 14.249\\
+2.0 & 23.070 & 14.998\\
+\bottomrule
+\end{tabular}
+\label{tab:sens}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/sensitivity.png}
+\caption{Mean travel time changes across the selected delay multipliers.}
+\label{fig:sens}
+\end{figure}
+The local route gained approximately 5.927 minutes between $m=0$ and $m=2$ and the highway approximately 2.998 minutes because the local route has more intersections. The script additionally creates a \texttt{repeated\_runs.csv} file for 20 different seed settings, with 200 trips per route per seed, so that the group can examine random-seed variation. Figures and CSV outputs are derived from the submitted program, not manually invented values.
+
+\subsection{Verification}
+Automated unit tests check deterministic driving time, zero delays, reproducibility using a seed, travel-time component addition, nonnegative delays, a route without intersections, invalid parameter rejection, monotonic sensitivity, valid and invalid observation CSVs, separate delay samplers, and report file creation. Twelve of twelve tests passed during preparation. This verifies program invariants and expected properties; it does not establish external accuracy.
+
+\subsection{Validation and Limitations}
+Validation \emph{against real travel-time observations has not been performed}. The textbook explicitly asks for observation of representative local stop signs and signalized intersections \cite{gordon2017}. A suitable next procedure is to select representative sites, record arrival conflicts and time to clear at stops, record signal cycle times, queues and clearance times at lights over a documented observation period, and record independent full-route commute times. Those observations should be used to estimate delay-frequency tables; predicted route-time distributions could then be compared with held-out journey measurements. The optional upload capability supports this process but is not evidence that it has occurred. The current results must therefore be described as a verified educational simulation using illustrative assumptions.
+
+\section{Conclusion}
+The implemented traffic model extends a simple deterministic route travel-time calculation with independently sampled intersection delays and produces different arrival times on repeated runs. Under the specified illustrative assumptions, the simulated highway route had the lower mean time (13.484 versus 20.118 minutes). Increased intersection delays lengthened both routes' mean travel times, with greater sensitivity on local streets. The 12 automated tests support code correctness within the chosen model, while absence of local data prevents real-world validation or claims that one actual road is faster. This distinction preserves the scope and limitations of the assigned stochastic modeling exercise.
+
+\section{Complete References}
+\begingroup\renewcommand{\refname}{}
+\begin{thebibliography}{9}
+\bibitem{gordon2017} S. I. Gordon and B. Guilfoos. 2017. \textit{Introduction to Modeling and Simulation with MATLAB and Python}. Chapman and Hall/CRC. Chs. 2 and 14, Sec. 14.3.7.
+\bibitem{fhwa} Federal Highway Administration. 2019. \textit{Traffic Analysis Toolbox Volume III: Guidelines for Applying Traffic Microsimulation Modeling Software}. U.S. Department of Transportation. \url{https://ops.fhwa.dot.gov/trafficanalysistools/tat_vol3/}
+\bibitem{projectguide} Computational Science Course. 2026. \textit{Final Project in Computational Science}. Instructor-provided project guide, 4 pages.
+\bibitem{rubric} Computational Science Course. 2026. \textit{Final Project Rubric: Computational Science}. Instructor-provided grading rubric, 2 pages.
+\end{thebibliography}\endgroup
+\end{document}
