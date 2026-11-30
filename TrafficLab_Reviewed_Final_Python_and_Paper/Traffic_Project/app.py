@@ -418,7 +418,7 @@ PLOT = dict(
 
 # --- Tabs ----------------------------------------------------------------
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["Overview", "Trip distributions", "Sensitivity lab", "Data and export", "Model notes"]
+    ["Overview", "Trip distributions", "Sensitivity lab", "Data", "Model notes"]
 )
 
 with tab1:
@@ -522,33 +522,8 @@ with tab3:
 
 with tab4:
     panel_open()
-    st.subheader("Export project outputs")
-    st.markdown("Download CSV files produced under the current settings.")
-    d1, d2, d3 = st.columns(3)
-    with d1:
-        st.download_button(
-            "Download route summary CSV",
-            results_df.to_csv(index=False).encode("utf-8"),
-            "route_summary.csv",
-            "text/csv",
-            use_container_width=True,
-        )
-    with d2:
-        st.download_button(
-            "Download simulated trips CSV",
-            trips_df.to_csv(index=False).encode("utf-8"),
-            "simulated_trips.csv",
-            "text/csv",
-            use_container_width=True,
-        )
-    with d3:
-        st.download_button(
-            "Download sensitivity results CSV",
-            sens.to_csv(index=False).encode("utf-8"),
-            "sensitivity_results.csv",
-            "text/csv",
-            use_container_width=True,
-        )
+    st.subheader("Simulation data")
+    st.caption("Individual trip results for the selected simulation settings.")
 
     st.markdown("**Data preview**")
     st.dataframe(trips_df.head(30), use_container_width=True, hide_index=True)
