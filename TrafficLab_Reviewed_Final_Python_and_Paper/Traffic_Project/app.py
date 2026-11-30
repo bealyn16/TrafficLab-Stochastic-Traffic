@@ -521,14 +521,8 @@ with tab3:
     panel_close()
 
 with tab4:
-    panel_open()
-    st.subheader("Simulation data")
-    st.caption("Individual trip results for the selected simulation settings.")
-
     st.markdown("**Data preview**")
     st.dataframe(trips_df.head(30), use_container_width=True, hide_index=True)
-
-    panel_close()
 
 with tab5:
     panel_open()
